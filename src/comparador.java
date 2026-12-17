@@ -18,10 +18,20 @@ public class comparador {
 
             // solicito la primera url
             System.out.print("Introduce la primera URL: ");
+
+            if (!teclado.hasNextLine()) {
+                return;
+            }
+
             String url1 = teclado.nextLine().trim();
 
             // solicito la segunda url
             System.out.print("Introduce la segunda URL: ");
+
+            if (!teclado.hasNextLine()) {
+                return;
+            }
+
             String url2 = teclado.nextLine().trim();
 
             // compruebo que ninguna url este vacia
@@ -48,8 +58,24 @@ public class comparador {
 
             System.out.println("\n=== COMPARACION FINAL ===");
 
-            // compruebo que ambas webs tengan resultados
-            if (resultado1 == null || resultado2 == null) {
+            // compruebo si ninguna web esta disponible
+            if (resultado1 == null && resultado2 == null) {
+                System.out.println("Ninguna de las dos webs esta disponible");
+                return;
+            }
+
+            // compruebo si la primera web no esta disponible
+            if (resultado1 == null) {
+                System.out.println("Web no disponible: " + url1);
+                System.out.println("Web disponible: " + url2);
+                System.out.println("No se pueden comparar ambas webs");
+                return;
+            }
+
+            // compruebo si la segunda web no esta disponible
+            if (resultado2 == null) {
+                System.out.println("Web no disponible: " + url2);
+                System.out.println("Web disponible: " + url1);
                 System.out.println("No se pueden comparar ambas webs");
                 return;
             }
@@ -115,15 +141,21 @@ public class comparador {
                 // calculo el tiempo transcurrido en milisegundos
                 long tiempo = (fin - inicio) / 1_000_000;
 
+                // muestro los resultados de cada peticion
+                System.out.println("Peticion " + i + ": " + tiempo + " ms");
+                System.out.println("Codigo de estado: " + respuesta.statusCode());
+
+                // compruebo que la respuesta sea correcta
+                if (respuesta.statusCode() < 200 || respuesta.statusCode() >= 300) {
+                    System.out.println("La web no ha devuelto una respuesta correcta");
+                    return null;
+                }
+
                 // acumulo el tiempo de cada peticion
                 tiempoTotal += tiempo;
 
                 // obtengo el numero de caracteres del cuerpo
                 tamano = respuesta.body().length();
-
-                // muestro los resultados de cada peticion
-                System.out.println("Peticion " + i + ": " + tiempo + " ms");
-                System.out.println("Codigo de estado: " + respuesta.statusCode());
             }
 
             // calculo el tiempo medio de las tres peticiones
