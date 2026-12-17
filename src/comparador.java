@@ -59,13 +59,27 @@ public class comparador {
                     .GET()
                     .build();
 
+            // guardo el instante inicial
+            long inicio = System.nanoTime();
+
             // envio la peticion y espero la respuesta
             HttpResponse<String> respuesta = cliente.send(peticion,
                     HttpResponse.BodyHandlers.ofString());
 
-            // muestro la url y su codigo de estado
+            // guardo el instante final
+            long fin = System.nanoTime();
+
+            // calculo el tiempo transcurrido en milisegundos
+            long tiempo = (fin - inicio) / 1_000_000;
+
+            // obtengo el numero de caracteres del cuerpo
+            int tamano = respuesta.body().length();
+
+            // muestro los resultados de la peticion
             System.out.println("\nWeb: " + url);
             System.out.println("Codigo de estado: " + respuesta.statusCode());
+            System.out.println("Tiempo de respuesta: " + tiempo + " ms");
+            System.out.println("Numero de caracteres: " + tamano);
 
         } catch (IllegalArgumentException e) {
             System.out.println("URL incorrecta: " + url);
