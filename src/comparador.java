@@ -42,13 +42,53 @@ public class comparador {
                     .followRedirects(HttpClient.Redirect.NORMAL)
                     .build();
 
-            // realizo una peticion a cada web
-            realizarPeticion(cliente, url1);
-            realizarPeticion(cliente, url2);
+            // guardo los resultados de cada web
+            double[] resultado1 = realizarPeticiones(cliente, url1);
+            double[] resultado2 = realizarPeticiones(cliente, url2);
+
+            System.out.println("\n=== COMPARACION FINAL ===");
+
+            // compruebo que ambas webs tengan resultados
+            if (resultado1 == null || resultado2 == null) {
+                System.out.println("No se pueden comparar ambas webs");
+                return;
+            }
+
+            // comparo los tiempos medios de respuesta
+            if (resultado1[0] < resultado2[0]) {
+                System.out.printf("La web mas rapida es: %s con %.2f ms%n",
+                        url1, resultado1[0]);
+
+            } else if (resultado2[0] < resultado1[0]) {
+                System.out.printf("La web mas rapida es: %s con %.2f ms%n",
+                        url2, resultado2[0]);
+
+            } else {
+                System.out.println("Ambas webs tienen el mismo tiempo medio");
+            }
+
+            // comparo el numero de caracteres
+            if (resultado1[1] > resultado2[1]) {
+                System.out.println("La web con mas contenido es: " + url1
+                        + " con " + (int) resultado1[1] + " caracteres");
+
+            } else if (resultado2[1] > resultado1[1]) {
+                System.out.println("La web con mas contenido es: " + url2
+                        + " con " + (int) resultado2[1] + " caracteres");
+
+            } else {
+                System.out.println("Ambas webs tienen la misma cantidad de contenido");
+            }
         }
     }
 
-    public static void realizarPeticion(HttpClient cliente, String url) {
+    public static double[] realizarPeticiones(HttpClient cliente, String url) {
+
+        // inicializo las variables
+        long tiempoTotal = 0;
+        int tamano = 0;
+
+        System.out.println("\nWeb: " + url);
 
         try {
 
@@ -59,27 +99,42 @@ public class comparador {
                     .GET()
                     .build();
 
-            // guardo el instante inicial
-            long inicio = System.nanoTime();
+            // realizo tres peticiones a la web
+            for (int i = 1; i <= 3; i++) {
 
-            // envio la peticion y espero la respuesta
-            HttpResponse<String> respuesta = cliente.send(peticion,
-                    HttpResponse.BodyHandlers.ofString());
+                // guardo el instante inicial
+                long inicio = System.nanoTime();
 
-            // guardo el instante final
-            long fin = System.nanoTime();
+                // envio la peticion y espero la respuesta
+                HttpResponse<String> respuesta = cliente.send(peticion,
+                        HttpResponse.BodyHandlers.ofString());
 
-            // calculo el tiempo transcurrido en milisegundos
-            long tiempo = (fin - inicio) / 1_000_000;
+                // guardo el instante final
+                long fin = System.nanoTime();
 
-            // obtengo el numero de caracteres del cuerpo
-            int tamano = respuesta.body().length();
+                // calculo el tiempo transcurrido en milisegundos
+                long tiempo = (fin - inicio) / 1_000_000;
 
-            // muestro los resultados de la peticion
-            System.out.println("\nWeb: " + url);
-            System.out.println("Codigo de estado: " + respuesta.statusCode());
-            System.out.println("Tiempo de respuesta: " + tiempo + " ms");
+                // acumulo el tiempo de cada peticion
+                tiempoTotal += tiempo;
+
+                // obtengo el numero de caracteres del cuerpo
+                tamano = respuesta.body().length();
+
+                // muestro los resultados de cada peticion
+                System.out.println("Peticion " + i + ": " + tiempo + " ms");
+                System.out.println("Codigo de estado: " + respuesta.statusCode());
+            }
+
+            // calculo el tiempo medio de las tres peticiones
+            double tiempoMedio = tiempoTotal / 3.0;
+
+            // muestro los resultados de la web
+            System.out.printf("Tiempo medio: %.2f ms%n", tiempoMedio);
             System.out.println("Numero de caracteres: " + tamano);
+
+            // devuelvo el tiempo medio y el numero de caracteres
+            return new double[]{tiempoMedio, tamano};
 
         } catch (IllegalArgumentException e) {
             System.out.println("URL incorrecta: " + url);
@@ -94,5 +149,8 @@ public class comparador {
             System.out.println("Peticion interrumpida: " + url);
             Thread.currentThread().interrupt();
         }
+
+        // devuelvo null si se produce algun error
+        return null;
     }
 }
