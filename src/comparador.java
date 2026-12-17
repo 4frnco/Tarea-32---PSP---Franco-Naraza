@@ -1,3 +1,10 @@
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
+import java.time.Duration;
 import java.util.Scanner;
 
 public class comparador {
@@ -29,10 +36,49 @@ public class comparador {
                 return;
             }
 
-            // muestro las urls que voy a comparar
-            System.out.println("\nURLs seleccionadas:");
-            System.out.println("Primera web: " + url1);
-            System.out.println("Segunda web: " + url2);
+            // creo un unico cliente http para todas las peticiones
+            HttpClient cliente = HttpClient.newBuilder()
+                    .connectTimeout(Duration.ofSeconds(3))
+                    .followRedirects(HttpClient.Redirect.NORMAL)
+                    .build();
+
+            // realizo una peticion a cada web
+            realizarPeticion(cliente, url1);
+            realizarPeticion(cliente, url2);
+        }
+    }
+
+    public static void realizarPeticion(HttpClient cliente, String url) {
+
+        try {
+
+            // construyo la peticion get
+            HttpRequest peticion = HttpRequest.newBuilder()
+                    .uri(URI.create(url))
+                    .timeout(Duration.ofSeconds(5))
+                    .GET()
+                    .build();
+
+            // envio la peticion y espero la respuesta
+            HttpResponse<String> respuesta = cliente.send(peticion,
+                    HttpResponse.BodyHandlers.ofString());
+
+            // muestro la url y su codigo de estado
+            System.out.println("\nWeb: " + url);
+            System.out.println("Codigo de estado: " + respuesta.statusCode());
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("URL incorrecta: " + url);
+
+        } catch (HttpTimeoutException e) {
+            System.out.println("El servidor tarda demasiado: " + url);
+
+        } catch (IOException e) {
+            System.out.println("Error de red en: " + url);
+
+        } catch (InterruptedException e) {
+            System.out.println("Peticion interrumpida: " + url);
+            Thread.currentThread().interrupt();
         }
     }
 }
