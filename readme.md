@@ -116,3 +116,56 @@ Si solamente funciona una de las webs, muestro sus resultados e informo de que n
 Si ninguna de las dos funciona, muestro un mensaje indicando que ambas webs no están disponibles.
 
 
+## 8. Compilación y ejecución
+
+Para ejecutar el programa desde IntelliJ IDEA, abro el archivo `comparador.java` y ejecuto su método `main`.
+
+También se puede compilar y ejecutar desde una terminal situada en la raíz del proyecto:
+
+```bash
+javac -encoding UTF-8 -d out src/comparador.java
+java -cp out comparador
+```
+
+Es necesario disponer de Java 11 o una versión posterior para utilizar `HttpClient`.
+
+## 9. Pruebas de funcionamiento
+
+### 9.1. Comparación de dos webs funcionales
+
+**Primera URL:** `https://www.minecraft.com`
+
+**Segunda URL:** `https://www.f1.com`
+
+En esta prueba compruebo que el programa realiza tres peticiones a cada web, calcula sus tiempos medios, obtiene el tamaño del contenido y muestra la comparación final.
+
+![Comparación de dos webs funcionales](capturas/01.png)
+
+### 9.2. Comparación con una web no disponible
+
+**Primera URL:** `https://www.minecraft.com`
+
+**Segunda URL:** `https://noexiste.invalid`
+
+En esta prueba compruebo que el programa controla el error de conexión de la segunda web, muestra los resultados de la web disponible e informa de que no es posible comparar ambas.
+
+![Web no disponible](capturas/02.png)
+
+Los tiempos de respuesta y el número de caracteres pueden variar entre ejecuciones dependiendo de la conexión y del contenido devuelto por los servidores.
+
+
+## 10. Conclusión
+
+Con esta tarea he practicado el uso de `HttpClient` para realizar varias peticiones HTTP utilizando un mismo cliente.
+
+También he aprendido a medir los tiempos de respuesta mediante `System.nanoTime()`, calcular tiempos medios, comparar el contenido recibido y controlar los errores que pueden producirse durante la comunicación con diferentes servicios web.
+
+## 12. Declaración de uso de IA
+
+He utilizado Claude como herramienta de apoyo para desarrollar el código, organizar el trabajo en commits, comprender el funcionamiento de los métodos utilizados y preparar la documentación, (La he usado más al final, para la parte del control de excepciones).
+
+Prompt:
+> Ayudame a controlar las excepciones de mi comparador, si una url está mal escrita, el servidor tarda demasiado en responder o se produce un error de conexión, quiero que se muestre un mensaje por consola sin que el programa termine con una traza de error. 
+> 
+> Además, si una de las webs falla, quiero que el programa siga consultando la otra y muestre sus resultados, indicando que no es posible realizar la comparación. También quiero controlar el caso en el que ninguna de las dos webs esté disponible.
+
